@@ -39,7 +39,8 @@ export default function MoistureLevelCard({
   moistureType,
   measuredAt: measuredAtIso = null,
 }: MoistureLevelCardProps) {
-  // Indeks lama bukan VWC: tampilkan angkanya saja (tanpa label), tanpa status/gauge CC.
+  // Indeks lama bukan VWC: angkanya tampil apa adanya dan titik gauge mengikuti
+  // angka itu, tetapi tanpa lencana status karena ambang CC hanya untuk VWC.
   const isIndex = value !== null && moistureType !== "vwc_percent";
   const measuredAt = value === null ? null : formatMeasuredAt(measuredAtIso);
   const status = value === null || isIndex ? null : toVwcDisplay(value);
@@ -47,7 +48,10 @@ export default function MoistureLevelCard({
   const displayValue = isIndex
     ? Math.round(value)
     : (status?.mainPercent ?? null);
-  const position = Math.min(Math.max(status?.gaugeFill ?? 0, 2), 98);
+  const gaugeFill = isIndex
+    ? Math.min(((value ?? 0) / CC_GAUGE_MAX) * 100, 100)
+    : (status?.gaugeFill ?? 0);
+  const position = Math.min(Math.max(gaugeFill, 2), 98);
 
   return (
     <Card className="min-w-0 rounded-2xl border-white p-3 shadow-sm sm:rounded-3xl sm:p-6">
@@ -73,7 +77,7 @@ export default function MoistureLevelCard({
         className="mt-3 h-2 overflow-hidden rounded-full sm:mt-6 sm:h-3.5"
         style={{ background: GAUGE_GRADIENT }}
       />
-      {displayValue !== null && !isIndex && (
+      {displayValue !== null && (
         <div className="relative h-0">
           <span
             className="absolute -top-3 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-neutral-800 shadow-md sm:-top-4 sm:h-5 sm:w-5"

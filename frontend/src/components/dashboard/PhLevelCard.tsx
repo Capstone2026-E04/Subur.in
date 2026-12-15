@@ -60,10 +60,6 @@ export default function PhLevelCard({
             <span className="text-xs text-neutral-400">Belum ada data</span>
           )}
         </div>
-        <p className="mt-1 h-4 text-[10px] text-neutral-500 sm:text-xs">
-          Optimal: {range.min.toLocaleString("id-ID")} -{" "}
-          {range.max.toLocaleString("id-ID")}
-        </p>
         <div
           className="relative mt-3 h-2 rounded-full sm:mt-6 sm:h-3.5"
           style={{
@@ -88,9 +84,6 @@ export default function PhLevelCard({
           <span className="text-primary text-center">Optimal</span>
           <span className="text-right text-sky-700">Basa</span>
         </div>
-        <p className="mt-1 min-h-6 text-[9px] text-neutral-400 sm:mt-2 sm:min-h-8 sm:text-xs">
-          Skala tampilan pH 4-10
-        </p>
         {measuredAt && (
           <p className="mt-2 text-[9px] text-neutral-400 sm:mt-3 sm:text-xs">
             {measuredAt}
