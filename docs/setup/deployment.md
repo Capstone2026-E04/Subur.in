@@ -37,7 +37,26 @@ Build frontend meneruskan `NEXT_PUBLIC_API_URL_PROD` sebagai Docker build arg (d
 | `backend` | `ghcr.io/capstone2026-e04/subur-in-backend:latest` | `127.0.0.1:3000` | `3000` |
 | `frontend` | `ghcr.io/capstone2026-e04/subur-in-frontend:latest` | `127.0.0.1:3001` | `3000` |
 
-Keduanya terikat hanya ke `127.0.0.1`; reverse proxy (bukan bagian dari repo ini) diharapkan untuk melakukan terminasi TLS dan merutekan traffic publik ke port-port ini.
+Keduanya terikat hanya ke `127.0.0.1`; reverse proxy (bukan bagian dari repo ini) diharapkan untuk melakukan terminasi TLS dan merutekan traffic publik ke port-port ini. Lihat [Reverse proxy](#reverse-proxy-nginx-dan-http2) di bawah untuk syarat HTTP/2.
+
+## Reverse proxy (nginx dan HTTP/2)
+
+Produksi memakai nginx di VPS (`/etc/nginx/sites-available/capstone-e04`, tidak ada di repo) untuk terminasi TLS. **HTTP/2 wajib diaktifkan di port 443**:
+
+```nginx
+listen 443 ssl http2;   # nginx < 1.25.1; pada 1.25.1+ pakai `listen 443 ssl;` plus `http2 on;`
+```
+
+Alasannya: dashboard membuka satu stream SSE (`/api/sensors/:id/stream`) per tab. Di HTTP/1.1 browser hanya membuka 6 koneksi per origin, dan stream SSE menahan koneksinya selamanya. Beberapa tab dashboard yang terbuka bisa menghabiskan keenam koneksi itu, sehingga semua request lain (`/history`, `/latest`, bahkan navigasi halaman) antre dan terlihat "memuat..." terus walau backend sehat. HTTP/2 memultipleks semua stream dalam satu koneksi sehingga batas itu tidak berlaku. Koneksi dari nginx ke kontainer (`127.0.0.1:3000/3001`) tetap HTTP/1.1 dan tidak perlu diubah.
+
+Terapkan dan periksa:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+curl -sI --http2 https://<domain>/api/health | head -1   # harus "HTTP/2 200"
+```
+
+Pastikan `proxy_buffering` untuk lokasi `/api/` tidak menahan SSE (backend sudah mengirim `X-Accel-Buffering: no`).
 
 ## Secret/Variable GitHub yang Diperlukan
 
@@ -52,4 +71,10 @@ Keduanya terikat hanya ke `127.0.0.1`; reverse proxy (bukan bagian dari repo ini
 
 ## Deploy Manual / Rollback
 
+Kegagalan sementara (misalnya `docker pull` dari GHCR timeout) cukup diatasi dengan **Re-run failed jobs** di tab Actions; langkah deploy aman diulang.
+
 Untuk melakukan redeploy tanpa perubahan kode (misalnya setelah memperbaiki secret), jalankan ulang workflow terkait dari tab Actions, atau SSH ke VPS dan jalankan perintah `docker compose pull && docker compose up -d <service>` yang sama secara manual. Tidak ada rollback otomatis: pin/re-tag image sebelumnya di GHCR dan jalankan ulang `docker compose up -d` dengan tag tersebut jika perlu melakukan revert.
+
+## Catatan `prisma db push` di produksi
+
+Deploy backend menjalankan `prisma db push --skip-generate` tanpa `--accept-data-loss`. Bila schema `public` berisi tabel yang tidak ada di `schema.prisma` **dan tidak kosong** (misalnya `raw_sensor_logs_backup_<tanggal>` yang dibuat manual sebelum mengubah data), Prisma menolak melanjutkan dan deploy gagal dengan "You are about to drop the ... table, which is not empty". Jangan menambahkan `--accept-data-loss` ke workflow karena akan menghapus tabel itu. Simpan cadangan manual di schema lain (`CREATE SCHEMA IF NOT EXISTS backup; ALTER TABLE public.<tabel> SET SCHEMA backup;`) atau hapus setelah tidak diperlukan, lalu jalankan ulang job yang gagal.

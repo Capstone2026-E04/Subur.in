@@ -91,3 +91,15 @@ Role dibaca dari database pada setiap request, jadi tidak perlu login ulang. End
 `GET /api/sensors/:id/latest` dan `GET /api/devices/:id/recommendation` memakai Redis. Bila Redis tidak terjangkau (misalnya `REDIS_HOST=host.docker.internal` dijalankan di luar Docker, atau Docker Desktop mati), request menggantung dan log backend dipenuhi `connect ETIMEDOUT` serta `Reached the max retries per request limit`. Endpoint yang tidak memakai Redis (`/api/devices`, `/api/plants`, `/api/sensors/:id/history`) tetap normal. Periksa `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, atau jalankan Redis lokal dan arahkan `.env` ke sana.
 
 Jika hanya kartu rekomendasi yang kosong dengan pesan "Belum Ada Rekomendasi", itu normal bila pembacaan terakhir lebih tua dari 2 x `sensorInterval` menit (sensor mati).
+
+## Grafik atau kartu "memuat..." terus, request `/history` berstatus pending
+
+Backend dan database sehat (log tidak menunjukkan error, `GET /api/health` membalas `200`), tetapi request ke API antre di browser. Penyebab umum: situs dilayani lewat HTTP/1.1, sehingga batas 6 koneksi per origin habis oleh stream SSE dari beberapa tab dashboard (log backend menunjukkan `[SSE] Client baru ... Total: 6`). Periksa `curl -sI --http2 https://<domain>/api/health | head -1`; bila bukan `HTTP/2 200`, aktifkan HTTP/2 di nginx. Lihat [deployment.md](deployment.md#reverse-proxy-nginx-dan-http2). Sebagai pemulihan cepat, tutup tab dashboard yang tidak dipakai lalu muat ulang.
+
+## Deploy backend gagal di `prisma db push` ("data loss")
+
+Ada tabel di schema `public` yang tidak ada di `schema.prisma` dan berisi data (biasanya cadangan manual). Lihat [catatan di deployment.md](deployment.md#catatan-prisma-db-push-di-produksi): pindahkan atau hapus tabel itu, lalu jalankan ulang job.
+
+## Deploy gagal saat `docker compose pull` (timeout ke `ghcr.io`)
+
+Gangguan jaringan sementara dari VPS ke GHCR. Jalankan ulang job yang gagal (**Re-run failed jobs**); kontainer lama tetap berjalan selama langkah pull belum berhasil.

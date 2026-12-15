@@ -17,7 +17,7 @@ Subur.in memantau pH dan kelembapan tanah secara real-time lewat sensor IoT, lal
 - Rekomendasi berbasis fuzzy logic: mesin inferensi Mamdani menerjemahkan kondisi tanah menjadi aksi konkret (volume air, dosis kapur, atau dosis sulfur), dipersonalisasi per tanaman pada preset polybag prototipe (30x30 cm, media 2 L). Rekomendasi dicatat paling sering sekali per 4 jam per perangkat (tidak bergantung interval sensor), dan bisa ditandai sudah dilaksanakan dari dashboard.
 - Autentikasi ganda: daftar dan masuk dengan email + password, atau dengan Google. Akun email + password yang masuk dengan Google ditautkan ke akun yang sama (avatar diambil dari Google), dan akun Google bisa membuat password dari halaman profil. Sesi disimpan di cookie httpOnly NextAuth (7 hari) dan disinkronkan ke JWT backend.
 - Role Superadmin: user dengan role `SUPERADMIN` (diatur hanya lewat Supabase) mendapat menu khusus untuk melihat seluruh data database, lengkap dengan grafik pH dan kelembapan per perangkat serta tabel yang dapat diurutkan dan difilter.
-- Riwayat & analitik: riwayat rekomendasi dan grafik tren pH dan kelembapan per perangkat, dengan pilihan granularitas waktu (menit, 10 menit, jam, hari) dan jumlah data terakhir (5, 10, 20, 30).
+- Riwayat & analitik: riwayat rekomendasi dan grafik tren pH dan kelembapan per perangkat. Periode dipilih lewat kalender rentang tanggal; granularitas (menit, 10 menit, jam, hari) ditentukan otomatis dari panjang rentang, dan sumbu Y mengikuti nilai terkecil dan terbesar pada data yang tampil.
 - Notifikasi otomatis: peringatan real-time saat data sensor tidak valid atau perangkat bermasalah, dikirim ke dashboard (SSE) sekaligus Telegram.
 - Manajemen perangkat: klaim perangkat baru yang terdeteksi, atur interval pengiriman data (1 menit sampai 12 jam, saat tambah maupun edit perangkat), dan kelola beberapa perangkat sekaligus.
 - Antrean offline ESP32: saat WiFi putus, ESP32 menyimpan pembacaan lalu mengirimnya setelah tersambung kembali. Backend menyimpannya idempoten (`record_id` teks, dicatat di `sensor_record_receipts`), memakai waktu pengukuran asli (`measured_at`), dan membalas ACK ke `suburin/devices/<id>/ack` hanya setelah record tersimpan (record tidak valid disimpan dulu ke `rejected_sensor_records`). Payload kelembapan `soil_vwc_pct` (VWC, %) dibedakan dari indeks lama lewat `moisture_type`; rekomendasi hanya dihitung untuk indeks lama.
@@ -34,7 +34,7 @@ Subur.in memantau pH dan kelembapan tanah secara real-time lewat sensor IoT, lal
 | Cache        | Redis (self-hosted): pembacaan terbaru, throttling                                         |
 | Pesan IoT    | MQTT (EMQX Cloud, TLS)                                                                     |
 | Realtime Web | Server-Sent Events (SSE)                                                                   |
-| Deployment   | Docker, GitHub Actions, GHCR, VPS                                                          |
+| Deployment   | Docker, GitHub Actions, GHCR, VPS (nginx dengan HTTP/2 sebagai reverse proxy)              |
 
 ## Arsitektur singkat
 
