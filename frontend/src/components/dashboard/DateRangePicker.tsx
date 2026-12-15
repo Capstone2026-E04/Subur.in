@@ -200,7 +200,7 @@ export default function DateRangePicker({
           </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="relative z-10 mt-4 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setLeftMonth(addMonths(leftMonth, -1))}
