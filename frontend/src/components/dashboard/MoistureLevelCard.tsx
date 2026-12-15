@@ -39,7 +39,7 @@ export default function MoistureLevelCard({
   moistureType,
   measuredAt: measuredAtIso = null,
 }: MoistureLevelCardProps) {
-  // Indeks lama bukan VWC: tampilkan angkanya saja, tanpa status/gauge CC.
+  // Indeks lama bukan VWC: tampilkan angkanya saja (tanpa label), tanpa status/gauge CC.
   const isIndex = value !== null && moistureType !== "vwc_percent";
   const measuredAt = value === null ? null : formatMeasuredAt(measuredAtIso);
   const status = value === null || isIndex ? null : toVwcDisplay(value);
@@ -57,9 +57,7 @@ export default function MoistureLevelCard({
       </h3>
       <div className="mt-2 flex min-h-16 flex-col items-start justify-start gap-2 sm:mt-3 sm:min-h-28 xl:min-h-12 xl:flex-row xl:items-center xl:gap-4">
         <p className="text-2xl font-bold tracking-tight whitespace-nowrap text-neutral-900 tabular-nums sm:text-5xl">
-          {displayValue === null
-            ? "--"
-            : `${displayValue}${isIndex ? "" : "%"}`}
+          {displayValue === null ? "--" : `${displayValue}%`}
         </p>
         {status && tone ? (
           <span
@@ -67,11 +65,7 @@ export default function MoistureLevelCard({
           >
             {STATUS_LABELS[status.label] ?? status.label}
           </span>
-        ) : isIndex ? (
-          <span className="rounded-full bg-neutral-100 px-3 py-1 text-[10px] font-medium text-neutral-500 sm:px-4 sm:text-sm">
-            Indeks sensor lama
-          </span>
-        ) : (
+        ) : isIndex ? null : (
           <span className="text-xs text-neutral-400">Belum ada data</span>
         )}
       </div>
