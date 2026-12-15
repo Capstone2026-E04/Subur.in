@@ -101,6 +101,19 @@ async function getSensorHistorySince(deviceId, sinceDate, untilDate, take) {
   return logs;
 }
 
+async function getSensorExportRows(deviceId, from, to, take) {
+  const logs = await prisma.rawSensorLog.findMany({
+    where: {
+      deviceId,
+      isDev: false,
+      timestamp: { ...(from && { gte: from }), ...(to && { lte: to }) },
+    },
+    orderBy: { timestamp: "desc" },
+    take,
+  });
+  return logs.reverse();
+}
+
 const WIB_OFFSET_SECONDS = 7 * 3600;
 
 async function getSensorHistoryBuckets(deviceId, from, to, bucketSeconds) {
@@ -134,4 +147,5 @@ module.exports = {
   getSensorHistory,
   getSensorHistorySince,
   getSensorHistoryBuckets,
+  getSensorExportRows,
 };

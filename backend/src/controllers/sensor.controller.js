@@ -4,9 +4,9 @@ const prisma = require("../database/connections/prisma_client");
 const { addClient, removeClient } = require("../sse/sse_manager");
 const {
   getLatestSensorData,
-  getSensorExport,
 } = require("../repositories/sensor_redis_repository");
 const {
+  getSensorExportRows,
   getLatestSensorLog,
   getSensorHistory,
   getSensorHistorySince,
@@ -143,14 +143,10 @@ exports.exportSensorCsv = async (req, res, next) => {
       select: { deviceCode: true },
     });
     if (!device) return sendError(res, 404, "Device tidak ditemukan.");
-    const entries = (await getSensorExport(device.deviceCode))
-      .map((e) => ({ ...e, time: new Date(e.t) }))
-      .filter((e) => (!from || e.time >= from) && (!to || e.time <= to))
-      .sort((a, b) => a.time - b.time)
-      .slice(-limit);
-    const rows = entries.map(
-      (e) =>
-        `${device.deviceCode},${e.time.toISOString()},${toWib(e.time)},${e.ph},${e.moisture},${e.moistureType ?? "legacy_index"},${e.synced}`,
+    const logs = await getSensorExportRows(deviceId, from, to, limit);
+    const rows = logs.map(
+      (l) =>
+        `${device.deviceCode},${l.timestamp.toISOString()},${toWib(l.timestamp)},${l.ph},${l.moisture},${l.moistureType ?? "legacy_index"},${l.timeSynced}`,
     );
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
