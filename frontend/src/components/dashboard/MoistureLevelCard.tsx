@@ -1,4 +1,5 @@
 import { MdWaterDrop } from "react-icons/md";
+import type { MoistureType } from "@/hooks/useSensorRealtime";
 import { Card } from "@/components/ui/card";
 import {
   CC_GAUGE_MAX,
@@ -11,6 +12,7 @@ import {
 
 interface MoistureLevelCardProps {
   value: number | null;
+  moistureType: MoistureType;
   measuredAt?: string | null;
 }
 
@@ -34,12 +36,17 @@ const GAUGE_GRADIENT = `linear-gradient(to right, #fdba74 ${OPTIMAL_START / 2}%,
 
 export default function MoistureLevelCard({
   value,
+  moistureType,
   measuredAt: measuredAtIso = null,
 }: MoistureLevelCardProps) {
+  // Indeks lama bukan VWC: tampilkan angkanya saja, tanpa status/gauge CC.
+  const isIndex = value !== null && moistureType !== "vwc_percent";
   const measuredAt = value === null ? null : formatMeasuredAt(measuredAtIso);
-  const status = value === null ? null : toVwcDisplay(value);
+  const status = value === null || isIndex ? null : toVwcDisplay(value);
   const tone = status ? TONES[status.tone] : null;
-  const displayValue = status ? status.mainPercent : null;
+  const displayValue = isIndex
+    ? Math.round(value)
+    : (status?.mainPercent ?? null);
   const position = Math.min(Math.max(status?.gaugeFill ?? 0, 2), 98);
 
   return (
@@ -50,13 +57,19 @@ export default function MoistureLevelCard({
       </h3>
       <div className="mt-2 flex min-h-16 flex-col items-start justify-start gap-2 sm:mt-3 sm:min-h-28 xl:min-h-12 xl:flex-row xl:items-center xl:gap-4">
         <p className="text-2xl font-bold tracking-tight whitespace-nowrap text-neutral-900 tabular-nums sm:text-5xl">
-          {displayValue === null ? "--" : `${displayValue}%`}
+          {displayValue === null
+            ? "--"
+            : `${displayValue}${isIndex ? "" : "%"}`}
         </p>
         {status && tone ? (
           <span
             className={`rounded-full px-3 py-1 text-[10px] font-medium sm:px-4 sm:text-sm ${tone.badgeBg} ${tone.badge}`}
           >
             {STATUS_LABELS[status.label] ?? status.label}
+          </span>
+        ) : isIndex ? (
+          <span className="rounded-full bg-neutral-100 px-3 py-1 text-[10px] font-medium text-neutral-500 sm:px-4 sm:text-sm">
+            Indeks sensor lama
           </span>
         ) : (
           <span className="text-xs text-neutral-400">Belum ada data</span>
@@ -66,7 +79,7 @@ export default function MoistureLevelCard({
         className="mt-3 h-2 overflow-hidden rounded-full sm:mt-6 sm:h-3.5"
         style={{ background: GAUGE_GRADIENT }}
       />
-      {displayValue !== null && (
+      {displayValue !== null && !isIndex && (
         <div className="relative h-0">
           <span
             className="absolute -top-3 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-neutral-800 shadow-md sm:-top-4 sm:h-5 sm:w-5"

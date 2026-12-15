@@ -1,3 +1,5 @@
+import type { MoistureType } from "@/hooks/useSensorRealtime";
+
 export function formatTimestamp(ts: string | null): string {
   if (!ts) return "Belum ada data";
   try {
@@ -93,6 +95,12 @@ export const CC_GAUGE_MAX = 133.3;
 // dashboard selalu menampilkannya sebagai persen kapasitas media.
 export const vwcToCc = (vwcPercent: number) =>
   (vwcPercent / THETA_CC_PERCENT) * 100;
+
+// Indeks lama (legacy_index) bukan VWC: tampilkan apa adanya, jangan dikonversi.
+export const moistureDisplayValue = (
+  value: number,
+  type: MoistureType | undefined,
+) => (type === "vwc_percent" ? vwcToCc(value) : value);
 
 export function toVwcDisplay(vwcPercent: number) {
   if (vwcPercent <= 0) {

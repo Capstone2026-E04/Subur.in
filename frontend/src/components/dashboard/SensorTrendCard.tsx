@@ -14,7 +14,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { fetchSensorTrend } from "@/services/deviceService";
 import type { SensorTrendPoint } from "@/types/device";
-import { vwcToCc } from "./sensorStatus";
+import { moistureDisplayValue } from "./sensorStatus";
 
 interface SensorTrendCardProps {
   title: string;
@@ -75,7 +75,9 @@ function buildSeries(
   const values = new Map(
     points.map((p) => [
       bucketOf(new Date(p.timestamp).getTime()),
-      metric === "moisture" ? vwcToCc(p.moisture) : p.ph,
+      metric === "moisture"
+        ? moistureDisplayValue(p.moisture, p.moistureType)
+        : p.ph,
     ]),
   );
   const first = bucketOf(fromMs);
@@ -182,8 +184,12 @@ export default function SensorTrendCard({
     ? []
     : buildSeries(points, metric, granularity, fromMs, toMs);
   const domain: [number, number] = metric === "ph" ? [0, 14] : [0, 150];
+  const isIndex =
+    metric === "moisture" &&
+    points.length > 0 &&
+    points.every((p) => p.moistureType !== "vwc_percent");
   const formatValue = (v: number) =>
-    metric === "ph" ? v.toFixed(1) : `${Math.round(v)}%`;
+    metric === "ph" ? v.toFixed(1) : `${Math.round(v)}${isIndex ? "" : "%"}`;
   const inputClass =
     "min-w-0 w-full rounded-xl border border-neutral-200 bg-white px-2 py-1.5 text-xs font-semibold text-neutral-600 focus:outline-none";
 
@@ -239,7 +245,8 @@ export default function SensorTrendCard({
       </div>
 
       <p className="mt-2 text-xs font-medium text-neutral-400">
-        {rangeError ?? `Rata-rata per ${granularity.label}`}
+        {rangeError ??
+          `Rata-rata per ${granularity.label}${isIndex ? " · indeks sensor lama" : ""}`}
         {isLoading && !rangeError ? " · memuat..." : ""}
       </p>
       {error && (

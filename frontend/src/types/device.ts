@@ -1,3 +1,5 @@
+import type { MoistureType } from "@/hooks/useSensorRealtime";
+
 export type DeviceStatus = "ACTIVE" | "INACTIVE";
 
 export interface RegisteredDevice {
@@ -62,12 +64,14 @@ export interface SensorHistoryItem {
   deviceId: string;
   ph: number;
   moisture: number;
+  moistureType: MoistureType;
 }
 
 export interface SensorTrendPoint {
   timestamp: string;
   ph: number;
   moisture: number;
+  moistureType: MoistureType;
 }
 
 export type WaterAction = "STOP" | "NONE" | "IRRIGATE";

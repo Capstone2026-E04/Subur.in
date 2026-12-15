@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card } from "@/components/ui/card";
+import type { MoistureType } from "@/hooks/useSensorRealtime";
 import {
   fetchSuperadminSensorHistory,
   type DeviceOption,
@@ -36,7 +37,12 @@ const formatPointTime = (timestamp: string) =>
 interface MetricChartProps {
   title: string;
   dataKey: "ph" | "moisture";
-  data: { label: string; ph: number; moisture: number }[];
+  data: {
+    label: string;
+    ph: number;
+    moisture: number;
+    moistureType: MoistureType;
+  }[];
   domain: [number, number];
   color: string;
   unit: string;
@@ -84,7 +90,11 @@ function MetricChart({
                 axisLine={false}
               />
               <Tooltip
-                formatter={(value) => [`${value}${unit}`, title]}
+                formatter={(value, _name, item) => [
+                  // Indeks lama (legacy_index) bukan persen, jadi tanpa satuan.
+                  `${value}${item.payload.moistureType === "vwc_percent" ? unit : ""}`,
+                  title,
+                ]}
                 contentStyle={{ borderRadius: 12, fontSize: 12 }}
               />
               <Line
@@ -147,6 +157,7 @@ export default function SuperadminSensorCharts({
         label: formatPointTime(point.timestamp),
         ph: point.ph,
         moisture: point.moisture,
+        moistureType: point.moistureType,
       })),
     [history],
   );

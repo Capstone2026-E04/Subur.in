@@ -22,7 +22,7 @@ import { fetchSensorHistory } from "@/services/deviceService";
 import type { SensorHistoryItem } from "@/types/device";
 import { useSensorRealtime } from "@/hooks/useSensorRealtime";
 import { Card, CardHeader } from "@/components/ui/card";
-import { vwcToCc } from "./sensorStatus";
+import { moistureDisplayValue } from "./sensorStatus";
 
 interface SensorHistoryChartProps {
   deviceId: string;
@@ -50,6 +50,7 @@ interface TooltipPayloadItem {
   name: string;
   stroke: string;
   value: number;
+  payload?: { moistureType?: string };
 }
 
 interface CustomTooltipProps {
@@ -75,7 +76,9 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
               </span>
               <span className="text-xs font-bold text-neutral-800">
                 {p.value.toFixed(p.name === "pH" ? 1 : 0)}
-                {p.name === "pH" ? "" : "%"}
+                {p.name === "pH" || p.payload?.moistureType !== "vwc_percent"
+                  ? ""
+                  : "%"}
               </span>
             </div>
           ))}
@@ -103,7 +106,10 @@ export default function SensorHistoryChart({
   const hasRange = from !== "" || to !== "";
   const invalidRange = from !== "" && to !== "" && from > to;
 
-  const { ph, moisture, lastUpdated } = useSensorRealtime(deviceId, token);
+  const { ph, moisture, moistureType, lastUpdated } = useSensorRealtime(
+    deviceId,
+    token,
+  );
 
   useEffect(() => {
     // data realtime hanya ditambahkan saat tidak memakai rentang waktu
@@ -117,6 +123,7 @@ export default function SensorHistoryChart({
           deviceId,
           ph,
           moisture,
+          moistureType,
           timestamp: lastUpdated,
         };
         const updated = [...prev, newItem].sort(
@@ -126,7 +133,7 @@ export default function SensorHistoryChart({
         return updated.slice(-limit);
       });
     }
-  }, [ph, moisture, lastUpdated, deviceId, limit, hasRange]);
+  }, [ph, moisture, moistureType, lastUpdated, deviceId, limit, hasRange]);
 
   const loadHistory = useCallback(async () => {
     if (!token || !deviceId || invalidRange) return;
@@ -161,7 +168,7 @@ export default function SensorHistoryChart({
 
   const formattedData = history.map((item) => ({
     ...item,
-    moisture: vwcToCc(item.moisture),
+    moisture: moistureDisplayValue(item.moisture, item.moistureType),
     timeLabel: formatChartTime(item.timestamp, hasRange),
   }));
 

@@ -1,3 +1,4 @@
+import type { MoistureType } from "@/hooks/useSensorRealtime";
 import { API_URL } from "@/services/api";
 
 export type SuperadminResource =
@@ -39,6 +40,7 @@ export interface SensorPoint {
   timestamp: string;
   ph: number;
   moisture: number;
+  moistureType: MoistureType;
 }
 
 async function request<T>(path: string, token: string): Promise<T> {

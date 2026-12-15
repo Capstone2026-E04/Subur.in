@@ -140,7 +140,7 @@ export default function DashboardPage() {
 
   const devicePlant = plants.find((p) => p.id === selectedDevice?.plant?.id);
 
-  const { ph, moisture, lastUpdated, recommendationVersion } =
+  const { ph, moisture, moistureType, lastUpdated, recommendationVersion } =
     useSensorRealtime(selectedDevice?.id || "", token);
 
   const loadVersion = useRef(0);
@@ -214,6 +214,8 @@ export default function DashboardPage() {
 
   const currentPh = ph ?? recommendation?.phValue ?? null;
   const currentMoisture = moisture ?? recommendation?.moistureValue ?? null;
+  // Rekomendasi hanya dibuat dari pembacaan VWC, jadi fallback-nya selalu VWC.
+  const currentMoistureType = moisture !== null ? moistureType : "vwc_percent";
   const measuredAt = lastUpdated ?? recommendation?.timestamp ?? null;
   const phRange = devicePlant
     ? { min: devicePlant.minPh, max: devicePlant.maxPh }
@@ -234,7 +236,11 @@ export default function DashboardPage() {
         />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-5">
-        <MoistureLevelCard value={currentMoisture} measuredAt={measuredAt} />
+        <MoistureLevelCard
+          value={currentMoisture}
+          moistureType={currentMoistureType}
+          measuredAt={measuredAt}
+        />
         <PhLevelCard
           value={currentPh}
           range={phRange}
