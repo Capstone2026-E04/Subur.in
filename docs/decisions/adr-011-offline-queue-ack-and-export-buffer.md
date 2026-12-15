@@ -15,8 +15,12 @@ Saat WiFi putus, ESP32 harus menyimpan pembacaan dan mengirimnya setelah tersamb
 - **Satuan kelembapan.** `soil_vwc_pct` (VWC, %) didahulukan atas `moisture`/`soil_moisture` dan ditandai `moisture_type = vwc_percent`. Ambang rekomendasi lama kalibrasi indeks, jadi rekomendasi dan notifikasi berbasis kelembapan hanya untuk `legacy_index`; `null` berarti tidak tersedia, bukan 0.
 - **Waktu.** `measured_at` dipakai sebagai waktu pengukuran. `null` berarti jam belum sinkron NTP: baris disimpan dengan `time_synced=false` dan `timestamp` berisi waktu terima, karena `timestamp` bagian dari primary key. `boot_id` dan `uptime_ms` belum disimpan.
 - **Pemrosesan langsung hanya untuk data baru.** Duplikat dan record yang lebih tua dari 2 x `sensorInterval` tidak memicu rekomendasi, notifikasi, SSE, maupun cache Redis terbaru (ambang sama dengan cron `checkOfflineDevices`).
-- **Ekspor CSV dari buffer Redis.** Setiap pesan telemetri yang diterima (tanpa throttle; record bernomor hanya bila baru; Dev Mode dikecualikan) dicatat ke list Redis `sensor:export:<deviceCode>` (maks 10.000 entri, TTL 30 hari). `GET /api/sensors/:deviceId/export.csv` membaca list itu; database hanya dipakai untuk memetakan `deviceId` ke `deviceCode`.
+- **Ekspor CSV dari buffer Redis (digantikan, lihat Pembaruan di bawah).** Setiap pesan telemetri yang diterima (tanpa throttle; record bernomor hanya bila baru; Dev Mode dikecualikan) dicatat ke list Redis `sensor:export:<deviceCode>` (maks 10.000 entri, TTL 30 hari). `GET /api/sensors/:deviceId/export.csv` membaca list itu; database hanya dipakai untuk memetakan `deviceId` ke `deviceCode`.
 - **Otorisasi ekspor.** `EXPORT_API_KEY` statis (Excel tidak dapat memperbarui JWT 7 hari) atau JWT pemilik perangkat.
+
+## Pembaruan (2026-12-15): ekspor CSV kembali ke database
+
+Keputusan "Ekspor CSV dari buffer Redis" di atas digantikan. `GET /api/sensors/:deviceId/export.csv` kini membaca `raw_sensor_logs` (baris `is_dev = false`). Alasannya: perubahan data di Postgres (koreksi manual) tidak pernah muncul di CSV karena buffer Redis terpisah dari database, sehingga CSV dan grafik riwayat bisa berbeda. Harganya: CSV hanya memuat baris yang lolos throttle `SENSOR_THROTTLE_SECONDS` dan tidak lagi dibatasi 30 hari. Buffer Redis dan kode penulisnya dihapus. Konsekuensi di bawah yang menyangkut buffer (riwayat hanya sejak fitur aktif, hilang bila Redis dikosongkan, tanpa fallback) tidak berlaku lagi.
 
 ## Konsekuensi
 

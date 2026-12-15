@@ -21,7 +21,7 @@ Subur.in memantau pH dan kelembapan tanah secara real-time lewat sensor IoT, lal
 - Notifikasi otomatis: peringatan real-time saat data sensor tidak valid atau perangkat bermasalah, dikirim ke dashboard (SSE) sekaligus Telegram.
 - Manajemen perangkat: klaim perangkat baru yang terdeteksi, atur interval pengiriman data (1 menit sampai 12 jam, saat tambah maupun edit perangkat), dan kelola beberapa perangkat sekaligus.
 - Antrean offline ESP32: saat WiFi putus, ESP32 menyimpan pembacaan lalu mengirimnya setelah tersambung kembali. Backend menyimpannya idempoten (`record_id` teks, dicatat di `sensor_record_receipts`), memakai waktu pengukuran asli (`measured_at`), dan membalas ACK ke `suburin/devices/<id>/ack` hanya setelah record tersimpan (record tidak valid disimpan dulu ke `rejected_sensor_records`). Payload kelembapan `soil_vwc_pct` (VWC, %) dibedakan dari indeks lama lewat `moisture_type`; rekomendasi hanya dihitung untuk indeks lama.
-- Ekspor CSV untuk Excel: `GET /api/sensors/:deviceId/export.csv` (kunci `EXPORT_API_KEY` atau JWT) memuat data dari buffer pesan MQTT di Redis, dapat dipanggil langsung lewat Excel `Data > From Web`.
+- Ekspor CSV untuk Excel: `GET /api/sensors/:deviceId/export.csv` (kunci `EXPORT_API_KEY` atau JWT) membaca tabel `raw_sensor_logs` di Postgres (sama dengan grafik riwayat, sehingga perubahan data di database ikut terbaca), dapat dipanggil langsung lewat Excel `Data > From Web`.
 - Bot Telegram interaktif: cek status sensor, riwayat, dan rekomendasi, pilih tanaman aktif, serta atur notifikasi langsung dari chat (`/status`, `/riwayat`, `/rekomendasi`, `/tanaman`, `/notifikasi`, dst).
 
 ## Tech Stack
@@ -31,7 +31,7 @@ Subur.in memantau pH dan kelembapan tanah secara real-time lewat sensor IoT, lal
 | Frontend     | Next.js 16 (App Router), TypeScript, Tailwind CSS v4, NextAuth v5, Recharts, GSAP, Zustand |
 | Backend      | Node.js, Express.js, Prisma ORM                                                            |
 | Database     | PostgreSQL (Supabase)                                                                      |
-| Cache        | Redis (self-hosted): pembacaan terbaru, throttling, buffer ekspor CSV                      |
+| Cache        | Redis (self-hosted): pembacaan terbaru, throttling                                         |
 | Pesan IoT    | MQTT (EMQX Cloud, TLS)                                                                     |
 | Realtime Web | Server-Sent Events (SSE)                                                                   |
 | Deployment   | Docker, GitHub Actions, GHCR, VPS                                                          |

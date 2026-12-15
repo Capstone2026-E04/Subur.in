@@ -24,11 +24,11 @@ Widget khusus dashboard, sebagian besar digerakkan oleh [`navConfig.ts`](../../f
 | `Sidebar.tsx` / `MobileNavigation.tsx` / `Topbar.tsx` | Chrome navigasi dashboard. Sidebar (desktop) dan MobileNavigation (drawer `<dialog>`, di bawah `md`) merender `visibleNavItems(role)` dari `navConfig.ts` |
 | `RecommendationSummaryCard.tsx` | Kartu "Rekomendasi Hari Ini": judul aksi, teks rekomendasi, dan tile treatment (air, kapur, sulfur) yang hanya muncul bila dosisnya > 0; tile menautkan ke `ApplicationGuide`, dan waktu pembaruan terakhir. Setelah `confirmedAt` terisi (tombol "Tandai sudah dilaksanakan"), judul menjadi "Rekomendasi sudah dilaksanakan", teks aksi dan tile disembunyikan, dan hanya tersisa keterangan waktu pelaksanaan; menangani status memuat dan belum ada data |
 | `PhLevelCard.tsx` | Bar gradasi pH 0-14 dengan penanda nilai dan lencana klasifikasi (`classifyPh`) |
-| `MoistureLevelCard.tsx` | Gauge setengah lingkaran kelembapan dengan jarum dan lencana klasifikasi (`toVwcDisplay`) |
-| `SensorTrendCard.tsx` | Grafik area rata-rata (pH atau kelembapan) dengan pemilih tanggal dan pukul "Mulai" serta "Akhir". Granularitas (menit, 10 menit, jam, hari) dipilih otomatis dari panjang rentang (maksimal 72 titik; rentang lama berarti lebih kasar), dan rata-rata dihitung di server lewat `bucketSeconds`. Secara bawaan menampilkan 1 jam terakhir dan menyegarkan diri tiap 30 detik; mengubah rentang menghentikan penyegaran, tombol "Terbaru" mengembalikannya |
-| `sensorStatus.ts` | `classifyPh`, `toVwcDisplay`, `TONES`, `formatTimestamp`, dan rentang pH bawaan; dipakai kartu-kartu di atas |
+| `MoistureLevelCard.tsx` | Gauge setengah lingkaran kelembapan dengan jarum dan lencana klasifikasi (`toVwcDisplay`). Menerima `moistureType`: untuk `legacy_index` hanya menampilkan angka indeks (tanpa %, status, dan gauge) dengan lencana "Indeks sensor lama", karena ambang CC hanya berlaku untuk VWC |
+| `SensorTrendCard.tsx` | Grafik area rata-rata (pH atau kelembapan) dengan pemilih tanggal dan pukul "Mulai" serta "Akhir". Granularitas (menit, 10 menit, jam, hari) dipilih otomatis dari panjang rentang (maksimal 72 titik; rentang lama berarti lebih kasar), dan rata-rata dihitung di server lewat `bucketSeconds`. Secara bawaan menampilkan 1 jam terakhir dan menyegarkan diri tiap 30 detik; mengubah rentang menghentikan penyegaran, tombol "Terbaru" mengembalikannya. Nilai kelembapan dikonversi ke % kapasitas media hanya untuk `vwc_percent`; bila semua titik `legacy_index`, sumbu tanpa "%" dan keterangannya "indeks sensor lama" |
+| `sensorStatus.ts` | `classifyPh`, `toVwcDisplay`, `vwcToCc`, `moistureDisplayValue` (konversi ke CC hanya untuk `vwc_percent`; `legacy_index` ditampilkan apa adanya), `TONES`, `formatTimestamp`, dan rentang pH bawaan; dipakai kartu-kartu di atas |
 | `SensorGaugeCard.tsx` | Gauge melingkar untuk satu nilai sensor; saat ini hanya dipakai pratinjau landing page (`HeroPreview`) |
-| `SensorHistoryChart.tsx` | Time series berbasis Recharts untuk riwayat sensor (`GET /api/sensors/:id/history`) |
+| `SensorHistoryChart.tsx` | Time series berbasis Recharts untuk riwayat sensor (`GET /api/sensors/:id/history`). Kelembapan memakai `moistureDisplayValue` per titik; tooltip menambahkan "%" hanya untuk `vwc_percent` |
 | `LiveLocationTracker.tsx` | Indikator status yang diperbarui secara live, digerakkan oleh `useSensorRealtime`/`useDeviceStatus` |
 | `EditNameForm.tsx` | Form inline untuk mengedit nama tampilan pengguna (`PATCH /api/users/me`) |
 | `CreatePasswordForm.tsx` | Dua input (password baru dan konfirmasi) untuk membuat password pada akun yang belum punya (`POST /api/users/me/password`); hanya dirender di profil bila `hasPassword` false |
@@ -56,7 +56,7 @@ UI manajemen device, semuanya didukung oleh [`useDevices`](../../frontend/src/ho
 | Component | Tujuan |
 |---|---|
 | `SuperadminPanel.tsx` | Halaman Superadmin: tab per tabel dengan jumlah baris, pencarian (debounce 400 ms), filter per tab, filter perangkat, rentang tanggal, tombol Reset, header kolom yang dapat diurutkan (naik, turun, bawaan), dan paginasi. Sort, filter, dan pencarian dijalankan di server ([api/superadmin.md](../api/superadmin.md)) |
-| `SuperadminSensorCharts.tsx` | Pemilih perangkat (semua user) dan dua grafik pH dan kelembapan dari 100 pembacaan terakhir |
+| `SuperadminSensorCharts.tsx` | Pemilih perangkat (semua user) dan dua grafik pH dan kelembapan dari 100 pembacaan terakhir. Nilai ditampilkan mentah (tanpa konversi CC); tooltip kelembapan memberi "%" hanya untuk `vwc_percent` |
 | `superadminTabs.ts` | Konfigurasi tab: kolom, format sel, kolom yang dapat diurutkan, dan filter per resource |
 
 ### `src/components/recommendations/`

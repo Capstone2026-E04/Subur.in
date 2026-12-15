@@ -115,7 +115,6 @@ sequenceDiagram
     alt invalid payload
         Subscriber->>Postgres: create Notification (throttled 1h via Redis lock)
     else valid payload
-        Subscriber->>Redis: pushSensorExport (buffer ekspor CSV, tanpa throttle)
         Subscriber->>Redis: setLatestSensorData(deviceId, {ph, moisture})
         Subscriber->>Postgres: saveRawSensorLog (throttled by SENSOR_THROTTLE_SECONDS)
         Subscriber->>Postgres: updateDeviceLastSeen
@@ -155,7 +154,7 @@ sequenceDiagram
     Subscriber->>Broker: ACK "record_id" hanya setelah commit berhasil (QoS 1, retain=false)
     Broker->>Device: ack, record dihapus dari antrean
     alt record baru dan lebih muda dari 2 x sensorInterval
-        Subscriber->>Redis: pushSensorExport + setLatestSensorData
+        Subscriber->>Redis: setLatestSensorData
         Subscriber->>Subscriber: rekomendasi, notifikasi, SSE (seperti alur live)
     else duplikat atau data lama
         Subscriber-->>Subscriber: selesai (tidak ada pemrosesan live)
@@ -166,7 +165,7 @@ Tanpa ACK, ESP32 mengirim ulang record tertua tiap 30 detik. `measured_at = null
 
 ### Ekspor CSV
 
-`GET /api/sensors/:deviceId/export.csv` otorisasi lewat `EXPORT_API_KEY` atau JWT pemilik, memetakan `deviceId` ke `deviceCode` di Postgres, lalu membaca list Redis `sensor:export:<deviceCode>` (bukan tabel `raw_sensor_logs`), menyaring `from`/`to`, mengurutkan menurut waktu, dan membalas `text/csv`.
+`GET /api/sensors/:deviceId/export.csv` otorisasi lewat `EXPORT_API_KEY` atau JWT pemilik, memetakan `deviceId` ke `deviceCode` di Postgres, lalu membaca tabel `raw_sensor_logs` lewat `getSensorExportRows` (baris `is_dev = false`, disaring `from`/`to`, `limit` baris terbaru, diurutkan menaik), dan membalas `text/csv`. Redis tidak dipakai di jalur ini.
 
 ## Pembuatan rekomendasi
 

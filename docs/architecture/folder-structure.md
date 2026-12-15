@@ -30,7 +30,7 @@ Subur.in/
 │       │   ├── connection.js        # Setup MQTT client (EMQX via TLS)
 │       │   ├── publishers/          # Mempublikasikan konfigurasi device (interval sensor) dan ACK record antrean offline ke perangkat
 │       │   └── subscribers/         # Berlangganan topik telemetri, memvalidasi + menyimpan pembacaan
-│       ├── repositories/        # Akses data: sensor_repository (Postgres), sensor_redis_repository (cache + buffer ekspor)
+│       ├── repositories/        # Akses data: sensor_repository (Postgres), sensor_redis_repository (cache)
 │       ├── routes/              # Router Express, dipasang di bawah /api pada routes/api.js
 │       ├── services/            # notification.service.js (fan-out notifyDevice)
 │       ├── sse/                 # Registry client Server-Sent Events in-memory + broadcaster

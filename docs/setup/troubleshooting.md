@@ -45,8 +45,9 @@ ESP32 mengirim ulang record tertua tiap 30 detik selama belum menerima ACK di `s
 
 - `401`: `EXPORT_API_KEY` di URL (`?api_key=`) tidak sama dengan nilai di server, atau variabel kosong (jalur kunci nonaktif; pakai JWT). JWT kedaluwarsa setelah 7 hari.
 - `404`: `deviceId` bukan UUID perangkat yang valid, atau perangkat tidak ada.
-- Hanya header yang muncul: buffer ekspor (`sensor:export:<deviceCode>` di Redis) masih kosong. Buffer hanya berisi pesan yang diterima backend setelah versi ini berjalan, dan hilang bila Redis dikosongkan. Cek juga rentang `from`/`to`.
-- `500`: Redis tidak terjangkau; ekspor tidak punya fallback ke database.
+- Hanya header yang muncul: tidak ada baris `raw_sensor_logs` untuk perangkat itu pada rentang `from`/`to` (baris Dev Mode `is_dev = true` tidak diekspor). Cek rentang tanggal dan `device_id`.
+- Data CSV berbeda dari yang diharapkan setelah mengubah database: pastikan `DATABASE_URL` backend menunjuk ke database yang Anda ubah, dan yang diubah adalah baris `raw_sensor_logs` dengan `device_id` yang sama.
+- `500`: query ke Postgres gagal; cek log backend.
 
 ## Endpoint rekomendasi mengembalikan 500 dengan pesan error bergaya "not found" dari Prisma
 

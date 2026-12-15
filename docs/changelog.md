@@ -2,6 +2,12 @@
 
 Ringkasan perubahan penting secara kronologis terbalik. Lihat `git log` untuk riwayat lengkap.
 
+## 2026-12-15
+
+- **fix(sensor)!:** `GET /api/sensors/:deviceId/export.csv` membaca `raw_sensor_logs` (Postgres), bukan buffer Redis `sensor:export:<deviceCode>`. Sebelumnya perubahan data di database tidak pernah muncul di CSV. CSV kini hanya memuat baris yang lolos throttle `SENSOR_THROTTLE_SECONDS`, tanpa baris Dev Mode, dan tidak dibatasi 30 hari. Buffer Redis `sensor:export:*` beserta kode penulis dan pembacanya (`pushSensorExport`, `getSensorExport`, `bufferForExport`) dihapus; list lama yang tersisa di Redis kedaluwarsa sendiri dalam 30 hari. Lihat [api/sensors.md](api/sensors.md) dan pembaruan di [ADR-011](decisions/adr-011-offline-queue-ack-and-export-buffer.md).
+- **fix(dashboard):** Kelembapan `legacy_index` tidak lagi dikonversi ke % kapasitas media (`vwcToCc`) seolah VWC; sebelumnya indeks ~30 tampil ~93%. `GET /api/sensors/:deviceId/history?bucketSeconds=` mengelompokkan per `moisture_type` dan mengembalikan `moistureType`. `SensorHistoryChart`, `SensorTrendCard`, dan `MoistureLevelCard` memakai `moistureDisplayValue` / `moistureType`; indeks lama ditampilkan apa adanya tanpa "%" dan tanpa status gauge. Lihat [frontend/components.md](frontend/components.md).
+- **fix(superadmin):** `GET /api/superadmin/sensor-history` menyertakan `moistureType`; tooltip grafik superadmin memberi "%" hanya untuk `vwc_percent`. Lihat [api/superadmin.md](api/superadmin.md).
+
 ## 2026-11-19
 
 - **fix(dashboard):** Backend mengirim event SSE `{ type: "recommendation", deviceId }` setelah `RecommendationLog` tersimpan, dan dashboard mengambil ulang rekomendasi saat event itu tiba (`recommendationVersion` di `useSensorRealtime`). Sebelumnya fetch yang dipicu event pembacaan bisa mendahului penyimpanan log dan menampilkan rekomendasi lama sampai event berikutnya (4 dari 90 sampel pada pengujian). Lihat [api/sensors.md](api/sensors.md) dan [ADR-005](decisions/adr-005-sse-for-realtime-sensor-data.md).
