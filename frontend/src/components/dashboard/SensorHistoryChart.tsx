@@ -14,6 +14,7 @@ import {
 import {
   MdOutlineTimeline,
   MdRefresh,
+  MdCalendarMonth,
   MdOutlineSpa,
   MdOutlineWaterDrop,
   MdCompare,
@@ -22,6 +23,7 @@ import { fetchSensorHistory } from "@/services/deviceService";
 import type { SensorHistoryItem } from "@/types/device";
 import { useSensorRealtime } from "@/hooks/useSensorRealtime";
 import { Card, CardHeader } from "@/components/ui/card";
+import DateRangePicker, { formatRangeLabel } from "./DateRangePicker";
 import { moistureDisplayValue } from "./sensorStatus";
 
 interface SensorHistoryChartProps {
@@ -102,6 +104,7 @@ export default function SensorHistoryChart({
   // datetime-local value (waktu lokal), "" = tidak dibatasi
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [showPicker, setShowPicker] = useState(false);
   const hasRange = from !== "" || to !== "";
   const invalidRange = from !== "" && to !== "" && from > to;
 
@@ -241,25 +244,14 @@ export default function SensorHistoryChart({
               <option value={50}>50 data</option>
             </select>
 
-            {[
-              { id: "chart-from", label: "Dari", value: from, set: setFrom },
-              { id: "chart-to", label: "Sampai", value: to, set: setTo },
-            ].map((f) => (
-              <label
-                key={f.id}
-                htmlFor={f.id}
-                className="flex items-center gap-1 text-xs font-semibold text-neutral-500"
-              >
-                {f.label}
-                <input
-                  id={f.id}
-                  type="datetime-local"
-                  value={f.value}
-                  onChange={(e) => f.set(e.target.value)}
-                  className="focus:ring-primary rounded-xl border border-black/10 bg-white px-2 py-1.5 text-xs font-semibold text-neutral-600 shadow-sm focus:ring-1 focus:outline-none"
-                />
-              </label>
-            ))}
+            <button
+              type="button"
+              onClick={() => setShowPicker(true)}
+              className="text-primary flex cursor-pointer items-center gap-1.5 rounded-xl border border-black/10 bg-white px-2 py-1.5 text-xs font-semibold shadow-sm"
+            >
+              <MdCalendarMonth size={16} />
+              {hasRange && from && to ? formatRangeLabel(from, to) : "Periode"}
+            </button>
             {hasRange && (
               <button
                 type="button"
@@ -272,11 +264,17 @@ export default function SensorHistoryChart({
                 Reset
               </button>
             )}
-            {invalidRange && (
-              <span className="text-xs font-semibold text-rose-600">
-                &quot;Dari&quot; harus sebelum &quot;Sampai&quot;
-              </span>
-            )}
+            <DateRangePicker
+              open={showPicker}
+              from={from}
+              to={to}
+              onClose={() => setShowPicker(false)}
+              onApply={(f, t) => {
+                setFrom(f);
+                setTo(t);
+                setShowPicker(false);
+              }}
+            />
 
             <button
               id="refresh-chart-btn"

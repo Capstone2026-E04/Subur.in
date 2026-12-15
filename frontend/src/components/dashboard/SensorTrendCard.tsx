@@ -1,6 +1,6 @@
 "use client";
 
-import { MdBarChart } from "react-icons/md";
+import { MdBarChart, MdCalendarMonth } from "react-icons/md";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   CartesianGrid,
@@ -14,6 +14,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { fetchSensorTrend } from "@/services/deviceService";
 import type { SensorTrendPoint } from "@/types/device";
+import DateRangePicker, { formatRangeLabel } from "./DateRangePicker";
 import { moistureDisplayValue } from "./sensorStatus";
 
 interface SensorTrendCardProps {
@@ -99,8 +100,7 @@ export default function SensorTrendCard({
   const gradientId = useId().replace(/:/g, "");
   const spanRef = useRef(DEFAULT_SPAN_MS);
   const [live, setLive] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
-  const filterId = useId();
+  const [showPicker, setShowPicker] = useState(false);
   const [from, setFrom] = useState(() =>
     toInputValue(Date.now() - DEFAULT_SPAN_MS),
   );
@@ -185,8 +185,6 @@ export default function SensorTrendCard({
     : buildSeries(points, metric, granularity, fromMs, toMs);
   const formatValue = (v: number) =>
     metric === "ph" ? v.toFixed(1) : `${Number(v.toFixed(1))}%`;
-  const inputClass =
-    "min-w-0 w-full rounded-xl border border-neutral-200 bg-white px-2 py-1.5 text-xs font-semibold text-neutral-600 focus:outline-none";
 
   return (
     <Card className="min-w-0 rounded-2xl border-white p-3 shadow-sm sm:rounded-3xl sm:p-6">
@@ -194,39 +192,7 @@ export default function SensorTrendCard({
         <h3 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-neutral-900 sm:text-lg">
           <MdBarChart size={24} className="text-primary shrink-0" /> {title}
         </h3>
-        <button
-          type="button"
-          aria-expanded={showFilters}
-          aria-controls={filterId}
-          onClick={() => setShowFilters(!showFilters)}
-          className="text-primary shrink-0 rounded-lg border border-neutral-200 px-2 py-1 text-xs font-medium"
-        >
-          Periode
-        </button>
-        <div
-          id={filterId}
-          className={`${showFilters ? "grid" : "hidden"} w-full min-w-0 grid-cols-1 gap-2 min-[400px]:grid-cols-2`}
-        >
-          <label className="flex min-w-0 flex-col items-start gap-1 text-xs font-semibold text-neutral-500 sm:flex-row sm:items-center">
-            Mulai
-            <input
-              type="datetime-local"
-              value={from}
-              max={to}
-              onChange={(e) => editRange({ from: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex min-w-0 flex-col items-start gap-1 text-xs font-semibold text-neutral-500 sm:flex-row sm:items-center">
-            Akhir
-            <input
-              type="datetime-local"
-              value={to}
-              min={from}
-              onChange={(e) => editRange({ to: e.target.value })}
-              className={inputClass}
-            />
-          </label>
+        <div className="flex items-center gap-3">
           {!live && (
             <button
               type="button"
@@ -236,7 +202,25 @@ export default function SensorTrendCard({
               Terbaru
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setShowPicker(true)}
+            className="text-primary flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 px-2 py-1 text-xs font-medium"
+          >
+            <MdCalendarMonth size={16} />
+            {live ? "Periode" : formatRangeLabel(from, to)}
+          </button>
         </div>
+        <DateRangePicker
+          open={showPicker}
+          from={from}
+          to={to}
+          onClose={() => setShowPicker(false)}
+          onApply={(f, t) => {
+            editRange({ from: f, to: t });
+            setShowPicker(false);
+          }}
+        />
       </div>
 
       <p className="mt-2 text-xs font-medium text-neutral-400">
