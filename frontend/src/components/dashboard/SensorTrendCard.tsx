@@ -183,13 +183,8 @@ export default function SensorTrendCard({
   const data = rangeError
     ? []
     : buildSeries(points, metric, granularity, fromMs, toMs);
-  const domain: [number, number] = metric === "ph" ? [0, 14] : [0, 150];
-  const isIndex =
-    metric === "moisture" &&
-    points.length > 0 &&
-    points.every((p) => p.moistureType !== "vwc_percent");
   const formatValue = (v: number) =>
-    metric === "ph" ? v.toFixed(1) : `${Math.round(v)}${isIndex ? "" : "%"}`;
+    metric === "ph" ? v.toFixed(1) : `${Number(v.toFixed(1))}%`;
   const inputClass =
     "min-w-0 w-full rounded-xl border border-neutral-200 bg-white px-2 py-1.5 text-xs font-semibold text-neutral-600 focus:outline-none";
 
@@ -245,8 +240,7 @@ export default function SensorTrendCard({
       </div>
 
       <p className="mt-2 text-xs font-medium text-neutral-400">
-        {rangeError ??
-          `Rata-rata per ${granularity.label}${isIndex ? " · indeks sensor lama" : ""}`}
+        {rangeError ?? `Rata-rata per ${granularity.label}`}
         {isLoading && !rangeError ? " · memuat..." : ""}
       </p>
       {error && (
@@ -275,12 +269,7 @@ export default function SensorTrendCard({
               dy={8}
             />
             <YAxis
-              domain={domain}
-              ticks={
-                metric === "moisture"
-                  ? [0, 50, 100, 150]
-                  : [0, 3.5, 7, 10.5, 14]
-              }
+              domain={["auto", "auto"]}
               tickFormatter={formatValue}
               tickLine={false}
               axisLine={false}

@@ -32,6 +32,8 @@ interface SensorHistoryChartProps {
 
 type ChartViewMode = "both" | "ph" | "moisture";
 
+const formatTick = (v: number) => String(Number(v.toFixed(2)));
+
 function formatChartTime(dateStr: string, withDate = false): string {
   try {
     const d = new Date(dateStr);
@@ -50,7 +52,6 @@ interface TooltipPayloadItem {
   name: string;
   stroke: string;
   value: number;
-  payload?: { moistureType?: string };
 }
 
 interface CustomTooltipProps {
@@ -76,9 +77,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
               </span>
               <span className="text-xs font-bold text-neutral-800">
                 {p.value.toFixed(p.name === "pH" ? 1 : 0)}
-                {p.name === "pH" || p.payload?.moistureType !== "vwc_percent"
-                  ? ""
-                  : "%"}
+                {p.name === "pH" ? "" : "%"}
               </span>
             </div>
           ))}
@@ -351,6 +350,7 @@ export default function SensorHistoryChart({
                   <YAxis
                     yAxisId="ph-axis"
                     domain={["auto", "auto"]}
+                    tickFormatter={formatTick}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}
@@ -363,6 +363,7 @@ export default function SensorHistoryChart({
                   <YAxis
                     yAxisId="moisture-axis"
                     domain={["auto", "auto"]}
+                    tickFormatter={formatTick}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}
@@ -374,6 +375,7 @@ export default function SensorHistoryChart({
                     yAxisId="moisture-axis"
                     orientation="right"
                     domain={["auto", "auto"]}
+                    tickFormatter={formatTick}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}

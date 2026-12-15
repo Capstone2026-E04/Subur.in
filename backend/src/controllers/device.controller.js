@@ -370,7 +370,7 @@ exports.getDeviceRecommendation = async (req, res, next) => {
       return sendSuccess(
         res,
         200,
-        "Rekomendasi membutuhkan pembacaan VWC; data sensor terakhir masih indeks lama.",
+        "Rekomendasi belum tersedia untuk data sensor terakhir.",
         null,
       );
     }

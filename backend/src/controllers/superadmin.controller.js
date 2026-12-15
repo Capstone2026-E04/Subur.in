@@ -267,13 +267,7 @@ exports.getSensorHistory = async (req, res, next) => {
       where: { deviceId },
       orderBy: { timestamp: "desc" },
       take: limit,
-      select: {
-        id: true,
-        timestamp: true,
-        ph: true,
-        moisture: true,
-        moistureType: true,
-      },
+      select: { id: true, timestamp: true, ph: true, moisture: true },
     });
 
     return sendSuccess(res, 200, "Riwayat sensor berhasil diambil.", {

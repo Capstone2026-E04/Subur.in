@@ -73,7 +73,7 @@ Pembacaan sensor terakhir dari satu perangkat mana pun, urut menaik menurut wakt
   "message": "Riwayat sensor berhasil diambil.",
   "data": {
     "items": [
-      { "id": 462, "timestamp": "2026-10-15T13:22:41.561Z", "ph": 9.8, "moisture": 35, "moistureType": "vwc_percent" }
+      { "id": 462, "timestamp": "2026-10-15T13:22:41.561Z", "ph": 9.8, "moisture": 35 }
     ]
   }
 }
