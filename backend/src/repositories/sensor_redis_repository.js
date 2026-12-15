@@ -7,9 +7,6 @@ const THROTTLE_KEY_PREFIX = "sensor:throttle:";
 const LATEST_KEY_PREFIX = "sensor:latest:";
 const SEEN_KEY_PREFIX = "sensor:seen:";
 const SEEN_TTL_SECONDS = 13 * 3600;
-const EXPORT_KEY_PREFIX = "sensor:export:";
-const EXPORT_MAX_ENTRIES = 10000;
-const EXPORT_TTL_SECONDS = 30 * 24 * 3600;
 
 async function setLatestSensorData(
   deviceCode,
@@ -108,29 +105,7 @@ async function shouldSaveToDatabase(deviceCode) {
   }
 }
 
-async function pushSensorExport(deviceCode, entry) {
-  const redis = getRedisClient();
-  const key = `${EXPORT_KEY_PREFIX}${deviceCode}`;
-  await redis
-    .multi()
-    .lpush(key, JSON.stringify(entry))
-    .ltrim(key, 0, EXPORT_MAX_ENTRIES - 1)
-    .expire(key, EXPORT_TTL_SECONDS)
-    .exec();
-}
-
-async function getSensorExport(deviceCode) {
-  const raw = await getRedisClient().lrange(
-    `${EXPORT_KEY_PREFIX}${deviceCode}`,
-    0,
-    -1,
-  );
-  return raw.map((r) => JSON.parse(r));
-}
-
 module.exports = {
-  pushSensorExport,
-  getSensorExport,
   setLatestSensorData,
   setSeenSensorNode,
   getLatestSensorData,

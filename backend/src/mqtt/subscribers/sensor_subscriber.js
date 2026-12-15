@@ -12,7 +12,6 @@ const {
   setLatestSensorData,
   setSeenSensorNode,
   shouldSaveToDatabase,
-  pushSensorExport,
 } = require("../../repositories/sensor_redis_repository");
 
 const { broadcastToDevice } = require("../../sse/sse_manager");
@@ -163,18 +162,6 @@ async function handleSensorMessage(topic, payload, { isDev = false } = {}) {
   );
 
   const measuredAt = parseMeasuredAt(data.measured_at);
-  if (recordId === null) {
-    await bufferForExport(
-      deviceCode,
-      new Date(),
-      true,
-      ph,
-      moisture,
-      moistureType,
-      isDev,
-    );
-  }
-
   try {
     const device = await prisma.device.findUnique({
       where: { deviceCode },
@@ -191,17 +178,6 @@ async function handleSensorMessage(topic, payload, { isDev = false } = {}) {
         measuredAt,
         isDev,
       );
-      if (created) {
-        await bufferForExport(
-          deviceCode,
-          measuredAt ?? new Date(),
-          measuredAt !== null,
-          ph,
-          moisture,
-          moistureType,
-          isDev,
-        );
-      }
       await updateDeviceLastSeen(device.id);
       await publishRecordAck(deviceCode, recordId);
       if (!created || isStale(data.measured_at, device.sensorInterval)) return;
@@ -422,33 +398,6 @@ async function handleSensorMessage(topic, payload, { isDev = false } = {}) {
         deviceCode,
       },
     );
-  }
-}
-
-async function bufferForExport(
-  deviceCode,
-  time,
-  synced,
-  ph,
-  moisture,
-  moistureType,
-  isDev,
-) {
-  if (isDev) return;
-  try {
-    await pushSensorExport(deviceCode, {
-      t: time.toISOString(),
-      ph,
-      moisture,
-      moistureType,
-      synced,
-    });
-  } catch (err) {
-    console.error("[SensorSubscriber] Gagal menyimpan buffer ekspor:", {
-      message: err.message,
-      stack: err.stack,
-      deviceCode,
-    });
   }
 }
 
