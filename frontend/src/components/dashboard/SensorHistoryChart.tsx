@@ -350,7 +350,7 @@ export default function SensorHistoryChart({
                 {viewMode === "ph" || viewMode === "both" ? (
                   <YAxis
                     yAxisId="ph-axis"
-                    domain={[0, 14]}
+                    domain={["auto", "auto"]}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}
@@ -362,7 +362,7 @@ export default function SensorHistoryChart({
                 {viewMode === "moisture" ? (
                   <YAxis
                     yAxisId="moisture-axis"
-                    domain={[0, 150]}
+                    domain={["auto", "auto"]}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}
@@ -373,7 +373,7 @@ export default function SensorHistoryChart({
                   <YAxis
                     yAxisId="moisture-axis"
                     orientation="right"
-                    domain={[0, 150]}
+                    domain={["auto", "auto"]}
                     stroke="#94a3b8"
                     fontSize={10}
                     tickLine={false}
